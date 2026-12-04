@@ -1,0 +1,23 @@
+{
+  "name": "alumninet",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@alumninet/api",
+    "dev:web": "npm run dev --workspace=@alumninet/web",
+    "build:shared": "npm run build --workspace=@alumninet/shared",
+    "build:api": "npm run build --workspace=@alumninet/api",
+    "build:web": "npm run build --workspace=@alumninet/web",
+    "build": "npm run build:shared && npm run build:api && npm run build:web",
+    "typecheck": "npm run typecheck --workspace=@alumninet/shared && npm run typecheck --workspace=@alumninet/api && npm run typecheck --workspace=@alumninet/web",
+    "test:api": "npm run test --workspace=@alumninet/api",
+    "test:web": "npm run test --workspace=@alumninet/web"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
