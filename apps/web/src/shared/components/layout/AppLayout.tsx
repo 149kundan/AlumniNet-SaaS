@@ -76,14 +76,14 @@ const NAV_ITEMS: NavItem[] = [
     to: '/app/admin',
     icon: ShieldCheck,
     roles: [USER_ROLES.INSTITUTION_ADMIN],
-    badge: 'Phase 3',
+    
   },
   {
     label: 'Platform Console',
     to: '/app/platform',
     icon: Building2,
     roles: [USER_ROLES.SUPER_ADMIN],
-    badge: 'Phase 3',
+    
   },
   {
     label: 'My Profile',

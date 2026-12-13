@@ -4,6 +4,7 @@ import {
   createTenantSchema,
   loginSchema,
   objectIdSchema,
+  updateTenantPlanSchema,
   USER_ROLES,
 } from '@alumninet/shared';
 import { env } from '../../config/env.js';
@@ -14,7 +15,14 @@ import { authRateLimiter } from '../../core/middleware/rateLimiter.js';
 import { validate } from '../../core/middleware/validate.js';
 import { auditService } from '../../core/services/audit.service.js';
 import { authService } from '../auth/auth.service.js';
-import { SubscriptionModel } from '../subscriptions/subscription.model.js';
+import { tenantContext } from '../../core/context/tenantContext.js';
+import { AppError } from '../../core/errors/AppError.js';
+import {
+  ensureDefaultSubscriptionPlans,
+  SubscriptionModel,
+  SubscriptionPlanModel,
+} from '../subscriptions/subscription.model.js';
+import { UserModel } from '../users/user.model.js';
 import { TenantModel } from '../tenants/tenant.model.js';
 import { tenantService } from '../tenants/tenant.service.js';
 
@@ -129,6 +137,86 @@ platformRouter.patch(
       }
 
       sendSuccess(res, tenant);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+platformRouter.get(
+  '/overview',
+  authenticate({ allowPlatformAdmin: true }),
+  requireRoles(USER_ROLES.SUPER_ADMIN),
+  async (_req, res, next) => {
+    try {
+      const [totalTenants, activeTenants, suspendedTenants, totalPlatformUsers] =
+        await tenantContext.run(
+          { requestId: 'platform-overview', allowCrossTenant: true },
+          async () =>
+            Promise.all([
+              TenantModel.countDocuments({}),
+              TenantModel.countDocuments({ status: 'ACTIVE' }),
+              TenantModel.countDocuments({ status: 'SUSPENDED' }),
+              UserModel.countDocuments({ deletedAt: null, role: { $ne: USER_ROLES.SUPER_ADMIN } }),
+            ]),
+        );
+
+      sendSuccess(res, {
+        metrics: {
+          totalTenants,
+          activeTenants,
+          suspendedTenants,
+          totalPlatformUsers,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+platformRouter.patch(
+  '/tenants/:tenantId/subscription',
+  authenticate({ allowPlatformAdmin: true }),
+  requireRoles(USER_ROLES.SUPER_ADMIN),
+  validate({
+    params: z.object({ tenantId: objectIdSchema }),
+    body: updateTenantPlanSchema,
+  }),
+  async (req, res, next) => {
+    try {
+      await ensureDefaultSubscriptionPlans();
+      const plan = await SubscriptionPlanModel.findOne({ code: req.body.planCode }).lean();
+      if (!plan) {
+        throw AppError.notFound('Subscription plan not found');
+      }
+
+      const sub = await SubscriptionModel.findOneAndUpdate(
+        { tenantId: req.params.tenantId },
+        {
+          $set: {
+            planId: plan._id,
+            planCode: plan.code,
+            ...(req.body.status ? { status: req.body.status } : {}),
+          },
+        },
+        { new: true },
+      ).lean();
+
+      if (!sub) {
+        throw AppError.notFound('Tenant subscription record not found');
+      }
+
+      await auditService.record({
+        tenantId: req.params.tenantId as string,
+        actorId: req.authUser!.id,
+        actorRole: req.authUser!.role,
+        action: 'TENANT_SUBSCRIPTION_UPDATED',
+        targetType: 'Subscription',
+        targetId: sub._id.toString(),
+        metadata: { planCode: plan.code, status: sub.status },
+      });
+
+      sendSuccess(res, sub);
     } catch (err) {
       next(err);
     }

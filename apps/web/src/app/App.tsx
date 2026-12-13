@@ -16,6 +16,8 @@ import { AppLayout } from '@/shared/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { DirectoryPage } from '@/features/users/DirectoryPage';
 import { ProfilePage } from '@/features/users/ProfilePage';
+import { InstitutionAdminPage } from '@/features/admin/InstitutionAdminPage';
+import { PlatformConsolePage } from '@/features/platform/PlatformConsolePage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -118,29 +120,11 @@ export function App() {
                   />
 
                   <Route element={<RoleGuard allowedRoles={[USER_ROLES.INSTITUTION_ADMIN]} />}>
-                    <Route
-                      path="admin"
-                      element={
-                        <ModulePlaceholder
-                          title="Institution Admin Console"
-                          phase="Phase 3"
-                          description="Approve pending member registrations and customize institution settings."
-                        />
-                      }
-                    />
+                    <Route path="admin" element={<InstitutionAdminPage />} />
                   </Route>
 
                   <Route element={<RoleGuard allowedRoles={[USER_ROLES.SUPER_ADMIN]} />}>
-                    <Route
-                      path="platform"
-                      element={
-                        <ModulePlaceholder
-                          title="Super Admin SaaS Console"
-                          phase="Phase 3"
-                          description="Provision colleges, manage subscription tiers, and monitor platform health."
-                        />
-                      }
-                    />
+                    <Route path="platform" element={<PlatformConsolePage />} />
                   </Route>
                 </Route>
               </Route>

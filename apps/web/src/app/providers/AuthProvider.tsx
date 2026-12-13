@@ -10,6 +10,7 @@ interface AuthContextValue {
   register: (input: RegisterInput) => Promise<{ message: string }>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  loginPlatformAdmin: (email: string, password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -58,7 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       skipAuthRefresh: true,
     });
   };
-
+  const loginPlatformAdmin = useCallback(async (email: string, password: string) => {
+    const session = await apiRequest<AuthSessionResponseDto>('/platform/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+      skipAuthRefresh: true,
+    });
+    setAccessToken(session.accessToken);
+    setUser(session.user);
+  }, []);
   const logout = async () => {
     try {
       await apiRequest('/auth/logout', { method: 'POST', skipAuthRefresh: true });
@@ -69,7 +78,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout, refreshSession }}>
+    <AuthContext.Provider value={{
+      user,
+      isLoading,
+      login,
+      loginPlatformAdmin,
+      register,
+      logout,
+      refreshSession,
+    }}>
       {children}
     </AuthContext.Provider>
   );
