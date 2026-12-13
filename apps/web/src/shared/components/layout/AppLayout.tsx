@@ -41,7 +41,7 @@ const NAV_ITEMS: NavItem[] = [
     to: '/app/directory',
     icon: Users,
     roles: [USER_ROLES.INSTITUTION_ADMIN, USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    badge: 'Phase 2',
+    
   },
   {
     label: 'Mentorship',
@@ -89,7 +89,7 @@ const NAV_ITEMS: NavItem[] = [
     label: 'My Profile',
     to: '/app/profile',
     icon: UserCircle,
-    badge: 'Phase 2',
+    
   },
 ];
 

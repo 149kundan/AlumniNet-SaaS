@@ -14,6 +14,8 @@ import { WorkspaceDashboard } from '@/features/auth/WorkspaceDashboard';
 import { LandingPage } from '@/features/public/LandingPage';
 import { AppLayout } from '@/shared/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { DirectoryPage } from '@/features/users/DirectoryPage';
+import { ProfilePage } from '@/features/users/ProfilePage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -72,26 +74,8 @@ export function App() {
               <Route element={<ProtectedRoute requireActive />}>
                 <Route path="/app" element={<AppLayout />}>
                   <Route index element={<WorkspaceDashboard />} />
-                  <Route
-                    path="directory"
-                    element={
-                      <ModulePlaceholder
-                        title="Alumni Directory"
-                        phase="Phase 2"
-                        description="Search and filter verified alumni and students across your institution."
-                      />
-                    }
-                  />
-                  <Route
-                    path="profile"
-                    element={
-                      <ModulePlaceholder
-                        title="My Profile & Privacy Settings"
-                        phase="Phase 2"
-                        description="Manage your academic background, career details, skills, and visibility controls."
-                      />
-                    }
-                  />
+                  <Route path="directory" element={<DirectoryPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
                   <Route
                     path="mentorship"
                     element={

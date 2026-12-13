@@ -15,6 +15,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { platformRouter } from './modules/platform/platform.routes.js';
 import { tenantRouter } from './modules/tenants/tenant.routes.js';
+import { userRouter } from './modules/users/user.routes.js';
 
 export function createApp(): express.Express {
   const app = express();
@@ -62,7 +63,10 @@ export function createApp(): express.Express {
   app.use(`${env.API_PREFIX}/tenants`, tenantRouter);
   app.use(`${env.API_PREFIX}/auth`, authRouter);
   app.use(`${env.API_PREFIX}/platform`, platformRouter);
-
+  app.use(`${env.API_PREFIX}/auth`, authRouter);
+  app.use(`${env.API_PREFIX}/users`, userRouter);
+  app.use(`${env.API_PREFIX}/platform`, platformRouter);
+  
   app.use(notFoundHandler);
   app.use(errorHandler);
 
