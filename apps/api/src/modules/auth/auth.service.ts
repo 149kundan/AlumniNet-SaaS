@@ -430,9 +430,14 @@ export const authService = {
     tokenDoc.usedAt = new Date();
     await tokenDoc.save();
 
-    await RefreshTokenModel.updateMany(
-      { userId: user._id },
-      { $set: { isRevoked: true } },
+    await tenantContext.run(
+      { requestId: tenantContext.get()?.requestId ?? 'reset-password', allowCrossTenant: true },
+      async () => {
+        await RefreshTokenModel.updateMany(
+          { userId: user._id },
+          { $set: { isRevoked: true } },
+        );
+      },
     );
 
     await auditService.record({

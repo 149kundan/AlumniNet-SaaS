@@ -6,6 +6,7 @@ import { ProtectedRoute } from './router/ProtectedRoute';
 import { ForgotPasswordPage, PendingApprovalPage } from '@/features/auth/ForgotPasswordPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
+import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { VerifyEmailPage } from '@/features/auth/VerifyEmailPage';
 import { WorkspaceDashboard } from '@/features/auth/WorkspaceDashboard';
 
@@ -29,7 +30,8 @@ export function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              
               <Route element={<ProtectedRoute requireActive={false} />}>
                 <Route path="/onboarding-status" element={<PendingApprovalPage />} />
               </Route>

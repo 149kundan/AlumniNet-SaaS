@@ -13,12 +13,34 @@ export class HttpClientError extends Error {
     this.code = code;
   }
 }
+const TENANT_STORAGE_KEY = 'alumninet_tenant_slug';
+
+function getInitialTenantSlug(): string {
+  const fromQuery = new URLSearchParams(window.location.search).get('tenant');
+  if (fromQuery && fromQuery.trim()) {
+    const normalized = fromQuery.trim().toLowerCase();
+    try {
+      window.sessionStorage.setItem(TENANT_STORAGE_KEY, normalized);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+    return normalized;
+  }
+
+  try {
+    const fromStorage = window.sessionStorage.getItem(TENANT_STORAGE_KEY);
+    if (fromStorage && fromStorage.trim()) {
+      return fromStorage.trim().toLowerCase();
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  return import.meta.env.VITE_DEFAULT_TENANT_SLUG ?? 'demo-university';
+}
 
 let inMemoryAccessToken: string | null = null;
-let currentTenantSlug: string =
-  new URLSearchParams(window.location.search).get('tenant') ??
-  import.meta.env.VITE_DEFAULT_TENANT_SLUG ??
-  'demo-university';
+let currentTenantSlug: string = getInitialTenantSlug();
 
 let inflightRefresh: Promise<string | null> | null = null;
 
@@ -32,6 +54,11 @@ export function getAccessToken(): string | null {
 
 export function setTenantSlug(slug: string): void {
   currentTenantSlug = slug.trim().toLowerCase();
+  try {
+    window.sessionStorage.setItem(TENANT_STORAGE_KEY, currentTenantSlug);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function getTenantSlug(): string {
