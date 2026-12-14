@@ -20,6 +20,8 @@ import { adminRouter } from './modules/admin/admin.routes.js';
 import { mentorshipRouter } from './modules/mentorship/mentorship.routes.js';
 import { eventRouter } from './modules/events/event.routes.js';
 import { jobRouter } from './modules/jobs/job.routes.js';
+import { messagingRouter } from './modules/messaging/messaging.routes.js';
+import { notificationRouter } from './modules/notifications/notification.routes.js';
 
 export function createApp(): express.Express {
   const app = express();
@@ -67,14 +69,15 @@ export function createApp(): express.Express {
   app.use(`${env.API_PREFIX}/tenants`, tenantRouter);
   app.use(`${env.API_PREFIX}/auth`, authRouter);
   app.use(`${env.API_PREFIX}/platform`, platformRouter);
-  app.use(`${env.API_PREFIX}/auth`, authRouter);
   app.use(`${env.API_PREFIX}/users`, userRouter);
   app.use(`${env.API_PREFIX}/admin`, adminRouter);
   app.use(`${env.API_PREFIX}/mentorship`, mentorshipRouter);
   app.use(`${env.API_PREFIX}/jobs`, jobRouter);
-app.use(`${env.API_PREFIX}/events`, eventRouter);
-  app.use(`${env.API_PREFIX}/platform`, platformRouter);
-  
+  app.use(`${env.API_PREFIX}/events`, eventRouter);
+  app.use(`${env.API_PREFIX}/messages`, messagingRouter);
+  app.use(`${env.API_PREFIX}/notifications`, notificationRouter);
+
+
   app.use(notFoundHandler);
   app.use(errorHandler);
 

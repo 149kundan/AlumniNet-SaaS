@@ -21,6 +21,7 @@ import { PlatformConsolePage } from '@/features/platform/PlatformConsolePage';
 import { MentorshipPage } from '@/features/mentorship/MentorshipPage';
 import { EventsPage } from '@/features/events/EventsPage';
 import { JobsPage } from '@/features/jobs/JobsPage';
+import { MessagesPage } from '@/features/messaging/MessagesPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,16 +86,7 @@ export function App() {
                   <Route path="jobs" element={<JobsPage />} />
                   <Route path="events" element={<EventsPage />} />
                   
-                  <Route
-                    path="messages"
-                    element={
-                      <ModulePlaceholder
-                        title="Real-Time Messaging"
-                        phase="Phase 6"
-                        description="Direct messaging with privacy policy enforcement."
-                      />
-                    }
-                  />
+                  <Route path="messages" element={<MessagesPage />} />
 
                   <Route element={<RoleGuard allowedRoles={[USER_ROLES.INSTITUTION_ADMIN]} />}>
                     <Route path="admin" element={<InstitutionAdminPage />} />

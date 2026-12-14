@@ -13,3 +13,5 @@ export * from './types/mentorship.js';
 export * from './schemas/mentorship.js';
 export * from './types/jobsAndEvents.js';
 export * from './schemas/jobsAndEvents.js';
+export * from './types/messaging.js';
+export * from './schemas/messaging.js';

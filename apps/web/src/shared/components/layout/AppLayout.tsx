@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Bell,
   Briefcase,
   Building2,
   Calendar,
+  CheckCheck,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -14,10 +17,12 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { USER_ROLES, type UserRole } from '@alumninet/shared';
+import { USER_ROLES, type NotificationDto, type UserRole } from '@alumninet/shared';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useTenant } from '@/app/providers/TenantProvider';
+import { apiRequest } from '@/shared/api/httpClient';
 import { Button } from '@/shared/components/ui/button';
+import { useRealtimeSocket } from '@/shared/hooks/useRealtimeSocket';
 import { cn } from '@/shared/lib/cn';
 
 interface NavItem {
@@ -41,62 +46,72 @@ const NAV_ITEMS: NavItem[] = [
     to: '/app/directory',
     icon: Users,
     roles: [USER_ROLES.INSTITUTION_ADMIN, USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    
   },
   {
     label: 'Mentorship',
     to: '/app/mentorship',
     icon: GraduationCap,
     roles: [USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    
   },
   {
     label: 'Jobs & Internships',
     to: '/app/jobs',
     icon: Briefcase,
     roles: [USER_ROLES.INSTITUTION_ADMIN, USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    
   },
   {
     label: 'Events',
     to: '/app/events',
     icon: Calendar,
     roles: [USER_ROLES.INSTITUTION_ADMIN, USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    
   },
   {
     label: 'Messages',
     to: '/app/messages',
     icon: MessageSquare,
     roles: [USER_ROLES.INSTITUTION_ADMIN, USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    badge: 'Phase 6',
   },
   {
     label: 'Institution Admin',
     to: '/app/admin',
     icon: ShieldCheck,
     roles: [USER_ROLES.INSTITUTION_ADMIN],
-    
   },
   {
     label: 'Platform Console',
     to: '/app/platform',
     icon: Building2,
     roles: [USER_ROLES.SUPER_ADMIN],
-    
   },
   {
     label: 'My Profile',
     to: '/app/profile',
     icon: UserCircle,
-    
   },
 ];
 
 export function AppLayout() {
   const { user, logout } = useAuth();
   const { tenant } = useTenant();
+  const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  useRealtimeSocket();
+
+  const { data: notifData } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: () =>
+      apiRequest<{ items: NotificationDto[]; unreadCount: number }>('/notifications'),
+    enabled: Boolean(user && user.role !== USER_ROLES.SUPER_ADMIN),
+  });
+
+  const markAllNotifsRead = useMutation({
+    mutationFn: () => apiRequest('/notifications/read-all', { method: 'PATCH' }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
 
   const visibleNavItems = NAV_ITEMS.filter(
     (item) => !item.roles || (user && item.roles.includes(user.role)),
@@ -224,6 +239,63 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-3">
+            {user?.role !== USER_ROLES.SUPER_ADMIN && (
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label="Notifications"
+                  onClick={() => setNotifOpen((prev) => !prev)}
+                  className="relative rounded-md border border-border bg-card p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                >
+                  <Bell className="h-4 w-4" />
+                  {(notifData?.unreadCount ?? 0) > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                      {notifData!.unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className="absolute right-0 z-50 mt-2 w-80 rounded-lg border border-border bg-card shadow-lg">
+                    <div className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
+                      <span className="text-xs font-semibold">Notifications</span>
+                      {(notifData?.unreadCount ?? 0) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => markAllNotifsRead.mutate()}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                        >
+                          <CheckCheck className="h-3.5 w-3.5" />
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-72 divide-y divide-border overflow-y-auto">
+                      {!notifData || notifData.items.length === 0 ? (
+                        <p className="p-4 text-center text-xs text-muted-foreground">
+                          No notifications yet
+                        </p>
+                      ) : (
+                        notifData.items.map((n) => (
+                          <Link
+                            key={n.id}
+                            to={n.link || '/app'}
+                            onClick={() => setNotifOpen(false)}
+                            className={`block px-3.5 py-2.5 text-xs transition-colors hover:bg-secondary/60 ${
+                              !n.isRead ? 'bg-primary/5' : ''
+                            }`}
+                          >
+                            <p className="font-semibold text-foreground">{n.title}</p>
+                            <p className="mt-0.5 line-clamp-2 text-muted-foreground">{n.body}</p>
+                          </Link>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <span className="hidden text-xs text-muted-foreground sm:inline">
               {user?.profile.fullName}
             </span>

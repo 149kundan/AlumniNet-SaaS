@@ -4,17 +4,19 @@ import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { disconnectRedis } from './config/redis.js';
 import { logger } from './core/logger/logger.js';
+import { initSocketServer } from './infra/socket.js';
 
 async function bootstrap(): Promise<void> {
   await connectDatabase();
 
   const app = createApp();
   const server = http.createServer(app);
+  initSocketServer(server);
 
   server.listen(env.PORT, () => {
     logger.info(
       { port: env.PORT, apiPrefix: env.API_PREFIX, nodeEnv: env.NODE_ENV },
-      'AlumniNet API server listening',
+      'AlumniNet API + Socket.IO server listening',
     );
   });
 
