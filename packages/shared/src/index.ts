@@ -11,3 +11,5 @@ export * from './schemas/user.js';
 export * from './schemas/admin.js';
 export * from './types/mentorship.js';
 export * from './schemas/mentorship.js';
+export * from './types/jobsAndEvents.js';
+export * from './schemas/jobsAndEvents.js';

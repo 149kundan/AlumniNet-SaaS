@@ -55,14 +55,14 @@ const NAV_ITEMS: NavItem[] = [
     to: '/app/jobs',
     icon: Briefcase,
     roles: [USER_ROLES.INSTITUTION_ADMIN, USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    badge: 'Phase 5',
+    
   },
   {
     label: 'Events',
     to: '/app/events',
     icon: Calendar,
     roles: [USER_ROLES.INSTITUTION_ADMIN, USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    badge: 'Phase 5',
+    
   },
   {
     label: 'Messages',

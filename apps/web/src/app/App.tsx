@@ -19,6 +19,8 @@ import { ProfilePage } from '@/features/users/ProfilePage';
 import { InstitutionAdminPage } from '@/features/admin/InstitutionAdminPage';
 import { PlatformConsolePage } from '@/features/platform/PlatformConsolePage';
 import { MentorshipPage } from '@/features/mentorship/MentorshipPage';
+import { EventsPage } from '@/features/events/EventsPage';
+import { JobsPage } from '@/features/jobs/JobsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -80,26 +82,9 @@ export function App() {
                   <Route path="directory" element={<DirectoryPage />} />
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="mentorship" element={<MentorshipPage />} />
-                  <Route
-                    path="jobs"
-                    element={
-                      <ModulePlaceholder
-                        title="Jobs & Internships Board"
-                        phase="Phase 5"
-                        description="Explore career opportunities and referrals posted by institution alumni."
-                      />
-                    }
-                  />
-                  <Route
-                    path="events"
-                    element={
-                      <ModulePlaceholder
-                        title="Campus & Alumni Events"
-                        phase="Phase 5"
-                        description="RSVP to upcoming reunions, webinars, and networking meetups."
-                      />
-                    }
-                  />
+                  <Route path="jobs" element={<JobsPage />} />
+                  <Route path="events" element={<EventsPage />} />
+                  
                   <Route
                     path="messages"
                     element={
