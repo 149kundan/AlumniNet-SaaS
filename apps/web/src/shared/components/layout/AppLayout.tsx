@@ -48,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
     to: '/app/mentorship',
     icon: GraduationCap,
     roles: [USER_ROLES.ALUMNI, USER_ROLES.STUDENT],
-    badge: 'Phase 4',
+    
   },
   {
     label: 'Jobs & Internships',

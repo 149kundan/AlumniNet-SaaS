@@ -18,6 +18,7 @@ import { DirectoryPage } from '@/features/users/DirectoryPage';
 import { ProfilePage } from '@/features/users/ProfilePage';
 import { InstitutionAdminPage } from '@/features/admin/InstitutionAdminPage';
 import { PlatformConsolePage } from '@/features/platform/PlatformConsolePage';
+import { MentorshipPage } from '@/features/mentorship/MentorshipPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -78,16 +79,7 @@ export function App() {
                   <Route index element={<WorkspaceDashboard />} />
                   <Route path="directory" element={<DirectoryPage />} />
                   <Route path="profile" element={<ProfilePage />} />
-                  <Route
-                    path="mentorship"
-                    element={
-                      <ModulePlaceholder
-                        title="Mentorship Hub"
-                        phase="Phase 4"
-                        description="Discover alumni mentors, request guidance, and track active mentorships."
-                      />
-                    }
-                  />
+                  <Route path="mentorship" element={<MentorshipPage />} />
                   <Route
                     path="jobs"
                     element={
